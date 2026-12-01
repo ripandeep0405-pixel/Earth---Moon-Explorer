@@ -342,12 +342,16 @@ void highlightAfrica()
             // Skip blue ocean
             if (b > r * 1.2f && b > g * 1.2f)
                 continue;
+            // Bright green highlight
+highlightData[p] =
+    (unsigned char)(r*0.15f + 50.0f*0.85f);
 
-            // Yellow highlight
-            highlightData[p]   = (unsigned char)(r * 0.15f + 255.0f * 0.85f);
-            highlightData[p+1] = (unsigned char)(g * 0.15f + 255.0f * 0.85f);
-            highlightData[p+2] = (unsigned char)(b * 0.15f);
-        }
+highlightData[p+1] =
+    (unsigned char)(g*0.15f + 255.0f*0.85f);
+
+highlightData[p+2] =
+    (unsigned char)(b*0.15f + 80.0f*0.85f);
+                    }
     }
 
     // Madagascar as separate small ellipse
@@ -367,10 +371,16 @@ void highlightAfrica()
             if (b > r * 1.2f && b > g * 1.2f)
                 continue;
 
-            highlightData[p]   = (unsigned char)(r * 0.15f + 255.0f * 0.85f);
-            highlightData[p+1] = (unsigned char)(g * 0.15f + 255.0f * 0.85f);
-            highlightData[p+2] = (unsigned char)(b * 0.15f);
-        }
+            // Bright green highlight
+            highlightData[p] =
+            (unsigned char)(r*0.15f + 50.0f*0.85f);
+
+            highlightData[p+1] =
+            (unsigned char)(g*0.15f + 255.0f*0.85f);
+
+            highlightData[p+2] =
+            (unsigned char)(b*0.15f + 80.0f*0.85f);
+            }
     }
 
 }
@@ -494,6 +504,55 @@ void highlightAntarctica()
         }
     }
 }
+
+void highlightAllContinents()
+{
+    int w = img[0].width;
+    int h = img[0].height;
+    int total = w * h * 3;
+
+    unsigned char *combined = new unsigned char[total];
+
+    // Start with the original Earth texture
+    for (int i = 0; i < total; i++)
+        combined[i] = img[0].data[i];
+
+    // Use the existing continent highlighting functions
+    void (*continents[])() = {
+        highlightNorthAmerica,
+        highlightSouthAmerica,
+        highlightEurope,
+        highlightAsia,
+        highlightAfrica,
+        highlightAustralia,
+        highlightAntarctica
+    };
+
+    for (int c = 0; c < 7; c++) {
+
+        // Each function creates its own colored region
+        continents[c]();
+
+        // Combine only the changed pixels
+        for (int i = 0; i < total; i += 3) {
+            if (highlightData[i] != img[0].data[i] ||
+                highlightData[i+1] != img[0].data[i+1] ||
+                highlightData[i+2] != img[0].data[i+2]) {
+
+                combined[i] = highlightData[i];
+                combined[i+1] = highlightData[i+1];
+                combined[i+2] = highlightData[i+2];
+            }
+        }
+    }
+
+    // Save the complete highlighted texture
+    for (int i = 0; i < total; i++)
+        highlightData[i] = combined[i];
+
+    delete [] combined;
+}
+
 class Global {
 public:
     int xres, yres;
@@ -513,7 +572,7 @@ public:
     int selectedLocation= 0;
     float targetRotation = 0.0f;
     bool movingToLocation = false;
-
+    bool showAllHighlights= false;
     Global() {
         srand(time(NULL));
         xres = 640;
@@ -788,6 +847,7 @@ int check_keys(XEvent *e)
     if (g.menuPage == 2) {
         if (key >= XK_1 && key <= XK_8) {
             g.selectedLocation = key - XK_0;
+            g.showAllHighlights = false;
             g.menuPage = 1;
             g.lesson_num = 1;
             if (g.selectedLocation == 1) {
@@ -928,6 +988,25 @@ int check_keys(XEvent *e)
             }
             break;
 
+         
+        case XK_f:
+        // Final view with all continents highlighted
+            g.showAllHighlights = true;
+            g.selectedLocation = 0;
+            g.movingToLocation = false;
+            g.paused = false;
+            g.menuPage = 1;
+            g.lesson_num = 1;
+
+            highlightAllContinents();
+
+            glBindTexture(GL_TEXTURE_2D, g.tex2);
+            glTexSubImage2D(GL_TEXTURE_2D, 0, 0, 0,
+            img[0].width, img[0].height,
+            GL_RGB, GL_UNSIGNED_BYTE, highlightData);
+            glBindTexture(GL_TEXTURE_2D, 0);
+            break;
+
         case XK_Escape:
             return 1;
     }
@@ -974,6 +1053,51 @@ void GalaxyBackground()
     glEnd();
 
     glBindTexture(GL_TEXTURE_2D, 0);
+}
+
+void drawCaliforniaPin(float x, float y, float z)
+{
+    glPushAttrib(GL_ALL_ATTRIB_BITS);
+    glPushMatrix();
+
+    glDisable(GL_TEXTURE_2D);
+    glDisable(GL_LIGHTING);
+
+    // Position the pin on Earth's surface
+    glTranslatef(x, y, z);
+
+    // Point the pin outward from the globe
+    float nx = x / 1.02f;
+    float ny = y / 1.02f;
+    float nz = z / 1.02f;
+
+    float angle = acos(nz) * 180.0f / PI;
+
+    glRotatef(angle, -ny, nx, 0.0f);
+
+    GLUquadric *quad = gluNewQuadric();
+
+    // Pointed red base
+    glColor3f(1.0f, 0.0f, 0.0f);
+    gluCylinder(quad, 0.0f, 0.032f, 0.065f, 20, 1);
+
+    // Red round head
+    glPushMatrix();
+    glTranslatef(0.0f, 0.0f, 0.09f);
+    gluSphere(quad, 0.05f, 24, 24);
+    glPopMatrix();
+
+    // Small white center
+    glPushMatrix();
+    glTranslatef(0.0f, 0.0f, 0.137f);
+    glColor3f(1.0f, 1.0f, 1.0f);
+    gluSphere(quad, 0.018f, 16, 16);
+    glPopMatrix();
+
+    gluDeleteQuadric(quad);
+
+    glPopMatrix();
+    glPopAttrib();
 }
 
 
@@ -1109,29 +1233,20 @@ glRotatef(g.rtri, 0.0f, 1.0f, 0.0f);
     glEnd();
     glBindTexture(GL_TEXTURE_2D, 0);
 
-
+    
     // California location marker
-    if (g.selectedLocation == 8) {
+    if (g.selectedLocation == 8|| g.showAllHighlights) {
+
         float latitude = 36.0f * PI / 180.0f;
-        float longitude =  -61.0f * PI / 180.0f;
+        float longitude = -61.0f * PI / 180.0f;
 
         float x = 1.02f * cos(latitude) * cos(longitude);
         float y = 1.02f * sin(latitude);
         float z = 1.02f * cos(latitude) * sin(longitude);
 
-        glPushAttrib(GL_ALL_ATTRIB_BITS);
-        glDisable(GL_TEXTURE_2D);
-        glDisable(GL_LIGHTING);
-
-        glPointSize(9.0f);
-        glColor3f(1.0f, 1.0f, 0.0f);
-
-        glBegin(GL_POINTS);
-            glVertex3f(x, y, z);
-        glEnd();
-
-        glPopAttrib();
+        drawCaliforniaPin(x, y, z);
     }
+
 
     // Atmospheric glow around Earth
     glPushAttrib(GL_ALL_ATTRIB_BITS);
@@ -1202,8 +1317,7 @@ if (!g.paused) {
             g.selectedLocation != 4 &&
             g.selectedLocation != 5 &&
             g.selectedLocation != 6 &&
-            g.selectedLocation != 7 &&
-            g.selectedLocation != 8) {
+            g.selectedLocation != 7) {
     g.rtri += 0.2f * g.speed;
         }
     }
@@ -1381,6 +1495,7 @@ if (g.menuPage == 0) {
     ggprint(&r, fsz, y, 0x00ffdd55, "1 - Start Simulation");
     ggprint(&r, fsz, y, 0x00ffdd55, "G - Geographic Locations");
     ggprint(&r, fsz, y, 0x00ffdd55, "H - Help / Controls");
+    ggprint(&r, fsz, y, 0x00ffdd55, "F - Final View (All Continents)");
     ggprint(&r, fsz, y, 0x00ffdd55, "ESC - Exit");
 }
 else if (g.menuPage == 1) {
