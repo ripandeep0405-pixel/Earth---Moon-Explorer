@@ -302,13 +302,12 @@ void highlightAfrica()
         highlightData[i] = img[0].data[i];
 
     // Refined Africa polygon
-    const int px[] = {
-         930,  980, 1040, 1100, 1165, 1220, 1270, 1310,
-        1335, 1305, 1275, 1250, 1265, 1245, 1210, 1170,
+        const int px[] = {
+        930,  980, 1040, 1100, 1165, 1220, 1250, 1280,
+        1305, 1290, 1275, 1250, 1265, 1245, 1210, 1170,
         1120, 1070, 1020,  970,  930,  900,  890,  905
     };
-
-    const int py[] = {
+       const int py[] = {
          320,  305,  300,  302,  312,  332,  360,  400,
          455,  490,  520,  555,  610,  665,  720,  755,
          770,  740,  690,  620,  545,  455,  380,  330
@@ -343,22 +342,22 @@ void highlightAfrica()
             if (b > r * 1.2f && b > g * 1.2f)
                 continue;
             // Bright green highlight
-highlightData[p] =
-    (unsigned char)(r*0.15f + 50.0f*0.85f);
+        highlightData[p] =
+        (unsigned char)(r*0.15f + 50.0f*0.85f);
 
-highlightData[p+1] =
-    (unsigned char)(g*0.15f + 255.0f*0.85f);
+        highlightData[p+1] =
+        (unsigned char)(g*0.15f + 255.0f*0.85f);
 
-highlightData[p+2] =
-    (unsigned char)(b*0.15f + 80.0f*0.85f);
-                    }
+        highlightData[p+2] =
+        (unsigned char)(b*0.15f + 80.0f*0.85f);
+         }
     }
 
     // Madagascar as separate small ellipse
     for (int y = 540; y < 690 && y < h; y++) {
         for (int x = 1285; x < 1355 && x < w; x++) {
-            float dx = (x - 1320) / 24.0f;
-            float dy = (y - 615) / 52.0f;
+            float dx = (x - 1320) / 32.0f;
+            float dy = (y - 615) / 65.0f;
             if (dx*dx + dy*dy > 1.0f)
                 continue;
 
