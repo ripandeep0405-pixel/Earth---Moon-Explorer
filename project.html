@@ -1,0 +1,1061 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Interactive 3D Earth and Moon Explorer</title>
+
+<style>
+    :root {
+        --bg: #0d1524;
+        --surface: #162238;
+        --surface-alt: #1b2b43;
+        --border: #33465e;
+        --text: #f1f5fb;
+        --muted: #c0cedf;
+        --blue: #76cfff;
+        --gold: #ffd166;
+    }
+
+    * {
+        box-sizing: border-box;
+    }
+
+    body {
+        margin: 0;
+        background-color: var(--bg);
+        color: var(--text);
+        font-family: Arial, Helvetica, sans-serif;
+        font-size: 16px;
+        line-height: 1.65;
+    }
+
+    .container {
+        width: 95%;
+        max-width: 1000px;
+        margin: auto;
+    }
+
+    header {
+        text-align: center;
+        padding: 45px 0 25px;
+    }
+
+    h1 {
+        font-size: 38px;
+        color: var(--blue);
+        margin-bottom: 10px;
+    }
+
+    h2 {
+        font-size: 25px;
+        color: var(--gold);
+        margin-top: 0;
+    }
+
+    h3 {
+        font-size: 19px;
+        color: var(--blue);
+        margin-top: 25px;
+    }
+
+    h4 {
+        font-size: 16px;
+        color: var(--text);
+        margin-bottom: 8px;
+    }
+
+    p, li {
+        font-size: 16px;
+    }
+
+    .subtitle {
+        color: var(--muted);
+    }
+
+    .section {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        padding: 30px;
+        margin: 28px 0;
+    }
+
+    ul, ol {
+        padding-left: 25px;
+    }
+
+    li {
+        margin-bottom: 10px;
+    }
+
+    img {
+        display: block;
+        width: 100%;
+        max-width: 700px;
+        height: auto;
+        margin: 18px auto;
+        border: 2px solid var(--border);
+        border-radius: 8px;
+    }
+
+    video {
+        display: block;
+        width: 100%;
+        max-width: 700px;
+        height: auto;
+        margin: 20px auto;
+        border-radius: 8px;
+    }
+
+    .gallery {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 18px;
+    }
+
+    figure {
+        margin: 0;
+    }
+
+    figcaption {
+        color: var(--muted);
+        font-size: 14px;
+        text-align: center;
+        margin-bottom: 18px;
+    }
+
+    pre {
+        background: #091321;
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        padding: 16px;
+        overflow-x: auto;
+        font-size: 13px;
+        line-height: 1.5;
+    }
+
+    code, pre {
+        font-family: Consolas, Monaco, monospace;
+    }
+
+    .topic {
+        border-bottom: 1px solid var(--border);
+        padding-bottom: 20px;
+    }
+
+    .progress {
+        border-left: 3px solid var(--blue);
+        padding-left: 18px;
+        margin: 24px 0;
+    }
+
+    .week-title {
+        background: var(--surface-alt);
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        padding: 15px;
+    }
+
+    .week-divider {
+        border: none;
+        border-top: 1px solid var(--border);
+        margin: 30px 0;
+    }
+
+    table {
+        width: 100%;
+        border-collapse: collapse;
+    }
+
+    th, td {
+        border: 1px solid var(--border);
+        padding: 10px;
+        text-align: left;
+    }
+
+    th {
+        color: var(--gold);
+        background: var(--surface-alt);
+    }
+
+    footer {
+        color: var(--muted);
+        text-align: center;
+        padding: 25px;
+    }
+
+    @media (max-width: 650px) {
+        h1 {
+            font-size: 30px;
+        }
+
+        .section {
+            padding: 17px;
+        }
+
+        .gallery {
+            grid-template-columns: 1fr;
+        }
+    }
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+<header>
+    <h1>Interactive 3D Earth and Moon Explorer</h1>
+
+    <p>CMPS 3480 - Computer Graphics Final Project</p>
+
+    <p class="subtitle">
+        Ripandeep Kaur |
+        California State University, Bakersfield
+    </p>
+
+    <p>
+        An interactive 3D Earth and Moon simulation
+        developed using C++, OpenGL, GLU, and X11.
+    </p>
+</header>
+
+<main>
+
+<!-- ======================================= -->
+<!-- COMPUTER GRAPHICS ELEMENTS -->
+<!-- ======================================= -->
+
+<section class="section">
+
+<h2>1. Computer Graphics Elements Used</h2>
+
+<p>
+    This project uses object-based OpenGL rendering
+    and real-time animation. Pixel-level image
+    processing is also used to highlight continents.
+</p>
+
+<div class="topic">
+
+<h3>3D Geometry and Procedural Modeling</h3>
+
+<p>
+    Earth's spherical mesh is generated using
+    64 longitude and 32 latitude divisions.
+    Sine and cosine calculations create
+    vertices that form the 3D sphere.
+</p>
+
+<pre><code>// Generate sphere vertices
+for (int i = 0; i &lt;= 32; i++) {
+    for (int j = 0; j &lt; 64; j++) {
+        // Calculate sphere coordinates
+        // using latitude and longitude
+    }
+}</code></pre>
+
+</div>
+
+<div class="topic">
+
+<h3>Texture Mapping</h3>
+
+<p>
+    Image textures are applied to Earth,
+    the Moon, and the galaxy background.
+    Texture coordinates map 2D images
+    onto the 3D models.
+</p>
+
+<pre><code>// Bind Earth's texture
+glEnable(GL_TEXTURE_2D);
+glBindTexture(GL_TEXTURE_2D, g.tex2);</code></pre>
+
+</div>
+
+<div class="topic">
+
+<h3>Real-Time Animation and Transformations</h3>
+
+<p>
+    Earth rotates around its axis while
+    the Moon orbits around Earth.
+    OpenGL transformations control the
+    positions, sizes, and rotations
+    of the objects.
+</p>
+
+<pre><code>// Earth rotation
+glScalef(1.8f, 1.8f, 1.8f);
+glRotatef(g.rtri, 0.0f, 1.0f, 0.0f);
+
+// Update rotation angle
+g.rtri += 0.2f * g.speed;</code></pre>
+
+</div>
+
+<div class="topic">
+
+<h3>Lighting and Shading</h3>
+
+<p>
+    OpenGL lighting simulates sunlight.
+    The side of Earth facing the light
+    appears brighter, while the opposite
+    side appears darker.
+</p>
+
+<pre><code>// Enable OpenGL lighting
+glEnable(GL_LIGHTING);
+glEnable(GL_LIGHT0);</code></pre>
+
+</div>
+
+<div class="topic">
+
+<h3>Transparency and Atmospheric Glow</h3>
+
+<p>
+    Earth's blue atmospheric glow is
+    created using transparent spherical
+    layers and OpenGL blending.
+</p>
+
+<pre><code>// Atmospheric blending
+glEnable(GL_BLEND);
+
+glBlendFunc(
+    GL_SRC_ALPHA,
+    GL_ONE
+);
+
+glDepthMask(GL_FALSE);</code></pre>
+
+</div>
+
+<div class="topic">
+
+<h3>Pixel Manipulation and Continent Highlighting</h3>
+
+<p>
+    The program modifies RGB texture pixels
+    to highlight continents in different
+    colors. Polygon masks are used to
+    identify geographic regions.
+</p>
+
+<pre><code>// Skip ocean pixels
+if (b &gt; r * 1.2f &amp;&amp;
+    b &gt; g * 1.2f) {
+    continue;
+}
+
+// Highlight Africa green
+highlightData[p] =
+    (unsigned char)(r * .15f + 50 * .85f);
+
+highlightData[p+1] =
+    (unsigned char)(g * .15f + 255 * .85f);
+
+highlightData[p+2] =
+    (unsigned char)(b * .15f + 80 * .85f);</code></pre>
+
+</div>
+
+<div class="topic">
+
+<h3>Interactive Geographic Controls</h3>
+
+<p>
+    Users can select continents using
+    keyboard controls. Earth rotates
+    toward the selected location
+    and stops when the target angle
+    is reached.
+</p>
+
+<pre><code>// Calculate shortest rotation path
+float difference =
+    g.targetRotation - g.rtri;
+
+if (difference &gt; 180.0f)
+    difference -= 360.0f;
+
+if (difference &lt; -180.0f)
+    difference += 360.0f;</code></pre>
+
+</div>
+
+</section>
+
+<!-- ======================================= -->
+<!-- CHALLENGES -->
+<!-- ======================================= -->
+
+<section class="section">
+
+<h2>2. Challenges Faced and Solutions</h2>
+
+<h3>Earth Texture Appeared Reversed</h3>
+
+<p>
+    One challenge was that the continents
+    appeared in the wrong direction.
+    I corrected this by reversing
+    Earth's horizontal texture coordinates.
+</p>
+
+<pre><code>tx[i][j][0] =
+    1.0f - (float)j / 64.0f;</code></pre>
+
+<h3>Slow Texture Loading</h3>
+
+<p>
+    Initially, the project used 8K textures,
+    which caused long loading times.
+    I resized the images to 2048 x 1024
+    to improve performance.
+</p>
+
+<h3>Moon Orbital Movement</h3>
+
+<p>
+    The Moon initially followed an incorrect
+    orbital path. I corrected its position
+    calculations and continuously updated
+    the orbital angle.
+</p>
+
+<h3>Incorrect Continent Highlighting</h3>
+
+<p>
+    Some highlighting regions included
+    unwanted ocean pixels or neighboring
+    areas. I improved the results by
+    using polygon boundaries and RGB
+    color filtering.
+</p>
+
+<h3>Centering the Continents</h3>
+
+<p>
+    Some selected continents appeared
+    away from the center. I adjusted
+    the target rotation angles and
+    used smooth rotation to bring
+    selected locations into view.
+</p>
+
+<pre><code>float step = 0.5f * g.speed;
+
+if (fabs(difference) &lt;= step) {
+    g.rtri = g.targetRotation;
+    g.movingToLocation = false;
+}
+else if (difference &gt; 0.0f) {
+    g.rtri += step;
+}
+else {
+    g.rtri -= step;
+}</code></pre>
+
+<h3>California Location Marker</h3>
+
+<p>
+    The original California marker
+    was a small yellow point.
+    I replaced it with a red 3D
+    location pin using GLU geometry.
+</p>
+
+<h3>Highlighting All Continents Together</h3>
+
+<p>
+    Initially, selecting one continent
+    replaced the previous highlight.
+    I created a combined texture buffer
+    so all seven continents could remain
+    highlighted in the Final View.
+</p>
+
+</section>
+
+<!-- ======================================= -->
+<!-- FINAL PROJECT RESULTS -->
+<!-- ======================================= -->
+
+<section class="section">
+
+<h2>3. Final Project Results</h2>
+
+<p>
+    The completed project includes a
+    rotating textured Earth, an orbiting
+    Moon, sunlight effects, atmospheric
+    glow, geographic highlighting,
+    and a California location marker.
+</p>
+
+<h3>Final California Marker</h3>
+
+<img
+    src="ca%20marker.png"
+    alt="Red California location pin">
+
+<p>
+    The updated red 3D marker
+    identifies California on Earth.
+</p>
+
+<h3>Final View: All Seven Continents</h3>
+
+<video controls muted playsinline preload="metadata">
+    <source
+        src="all%20continents.mp4"
+        type="video/mp4">
+
+    <source
+        src="all%20continents.mov"
+        type="video/quicktime">
+
+    Your browser does not support this video.
+</video>
+
+<p>
+    This video demonstrates the Final View
+    with all seven continent highlights.
+</p>
+
+<h3>Geographic Highlights</h3>
+
+<div class="gallery">
+
+<figure>
+    <img src="NA.png" alt="North America">
+    <figcaption>North America</figcaption>
+</figure>
+
+<figure>
+    <img src="SA.png" alt="South America">
+    <figcaption>South America</figcaption>
+</figure>
+
+<figure>
+    <img src="europe.png" alt="Europe">
+    <figcaption>Europe</figcaption>
+</figure>
+
+<figure>
+    <img src="Asia.png" alt="Asia">
+    <figcaption>Asia</figcaption>
+</figure>
+
+<figure>
+    <img src="africa.png" alt="Africa">
+    <figcaption>Africa</figcaption>
+</figure>
+
+<figure>
+    <img src="australia.png" alt="Australia">
+    <figcaption>Australia</figcaption>
+</figure>
+
+<figure>
+    <img src="antarctica.png" alt="Antarctica">
+    <figcaption>Antarctica</figcaption>
+</figure>
+
+<figure>
+    <img src="ca%20marker.png" alt="California marker">
+    <figcaption>California Location Marker</figcaption>
+</figure>
+
+</div>
+
+<h3>Keyboard Controls</h3>
+
+<table>
+    <tr>
+        <th>Key</th>
+        <th>Action</th>
+    </tr>
+
+    <tr>
+        <td>1</td>
+        <td>Start Simulation</td>
+    </tr>
+
+    <tr>
+        <td>G</td>
+        <td>Geographic Locations Menu</td>
+    </tr>
+
+    <tr>
+        <td>1-8</td>
+        <td>Select Geographic Location</td>
+    </tr>
+
+    <tr>
+        <td>F</td>
+        <td>Final View - All Continents</td>
+    </tr>
+
+    <tr>
+        <td>H</td>
+        <td>Help / Controls</td>
+    </tr>
+
+    <tr>
+        <td>L</td>
+        <td>Change Sunlight Position</td>
+    </tr>
+
+    <tr>
+        <td>+ / -</td>
+        <td>Change Animation Speed</td>
+    </tr>
+
+    <tr>
+        <td>Space</td>
+        <td>Pause / Resume</td>
+    </tr>
+
+    <tr>
+        <td>B</td>
+        <td>Back to Simulation</td>
+    </tr>
+
+    <tr>
+        <td>M</td>
+        <td>Main Menu</td>
+    </tr>
+
+    <tr>
+        <td>Esc</td>
+        <td>Exit</td>
+    </tr>
+</table>
+
+</section>
+
+<!-- ======================================= -->
+<!-- WEEKLY PROGRESS -->
+<!-- REVERSED FOR BOTTOM-UP PRESENTATION -->
+<!-- ======================================= -->
+
+<section class="section">
+
+<h2>4. Weekly Development Progress</h2>
+
+<!-- WEEK 14 PROOF FIRST IN HTML -->
+
+<h4>Week 14 Progress and Evidence</h4>
+
+<div class="gallery">
+
+<figure>
+    <img src="africa.png" alt="Africa">
+    <figcaption>Africa Highlighting</figcaption>
+</figure>
+
+<figure>
+    <img src="australia.png" alt="Australia">
+    <figcaption>Australia Highlighting</figcaption>
+</figure>
+
+<figure>
+    <img src="antarctica.png" alt="Antarctica">
+    <figcaption>Antarctica Highlighting</figcaption>
+</figure>
+
+<figure>
+    <img src="ca%20marker.png" alt="California">
+    <figcaption>Updated California Marker</figcaption>
+</figure>
+
+</div>
+
+<h4>Week 14 Goals</h4>
+
+<ol>
+    <li>
+        Complete Africa, Australia,
+        and Antarctica highlighting.
+    </li>
+
+    <li>
+        Center all continents and
+        stop rotation.
+    </li>
+
+    <li>
+        Fix the California marker position.
+    </li>
+
+    <li>
+        Identify and fix remaining errors.
+    </li>
+</ol>
+
+<h3 class="week-title">
+    Week 14: Final Improvements
+</h3>
+
+<hr class="week-divider">
+
+<!-- WEEK 13 PROOF FIRST IN HTML -->
+
+<h4>Week 13 Progress and Evidence</h4>
+
+<h4>Main Menu</h4>
+
+<img src="Menu1.png" alt="Main menu">
+
+<h4>Geographic Menu</h4>
+
+<img src="Menu2.png" alt="Geographic menu">
+
+<h4>Geographic Highlights</h4>
+
+<div class="gallery">
+
+<figure>
+    <img src="NA.png" alt="North America">
+    <figcaption>North America</figcaption>
+</figure>
+
+<figure>
+    <img src="SA.png" alt="South America">
+    <figcaption>South America</figcaption>
+</figure>
+
+<figure>
+    <img src="europe.png" alt="Europe">
+    <figcaption>Europe</figcaption>
+</figure>
+
+<figure>
+    <img src="Asia.png" alt="Asia">
+    <figcaption>Asia</figcaption>
+</figure>
+
+<figure>
+    <img src="CA.png" alt="California">
+    <figcaption>California</figcaption>
+</figure>
+
+</div>
+
+<h4>Week 13 Goals</h4>
+
+<ol>
+    <li>
+        Create a main menu with geographic
+        locations and keyboard controls.
+    </li>
+
+    <li>
+        Add controls to select continents.
+    </li>
+
+    <li>
+        Highlight selected continents
+        on the 3D Earth.
+    </li>
+
+    <li>
+        Add an option to locate California.
+    </li>
+</ol>
+
+<h3 class="week-title">
+    Week 13: Geographic Features and Menu System
+</h3>
+
+<hr class="week-divider">
+
+<!-- WEEK 12 FINAL RESULT -->
+
+<div class="progress">
+
+<h4>Final Week 12 Output</h4>
+
+<p>
+    Added atmospheric glow using
+    transparent spheres and OpenGL blending.
+</p>
+
+<img src="Final.png" alt="Atmospheric glow">
+
+<video controls muted playsinline>
+    <source src="Week2.mp4" type="video/mp4">
+</video>
+
+</div>
+
+<!-- WEEK 12 PROGRESS 2 -->
+
+<div class="progress">
+
+<h4>Progress 2: Speed and Pause Controls</h4>
+
+<img src="menu.png" alt="Speed controls">
+
+</div>
+
+<!-- WEEK 12 PROGRESS 1 -->
+
+<div class="progress">
+
+<h4>Progress 1: Sunlight and Day/Night Effects</h4>
+
+<p>
+    Tested multiple light positions
+    to simulate sunlight on Earth.
+</p>
+
+<div class="gallery">
+
+<figure>
+    <img src="light1.png" alt="Lighting test 1">
+    <figcaption>Lighting Test 1</figcaption>
+</figure>
+
+<figure>
+    <img src="light2.png" alt="Lighting test 2">
+    <figcaption>Lighting Test 2</figcaption>
+</figure>
+
+<figure>
+    <img src="light3.png" alt="Lighting test 3">
+    <figcaption>Lighting Test 3</figcaption>
+</figure>
+
+</div>
+
+</div>
+
+<h4>Week 12 Goals</h4>
+
+<ol>
+    <li>
+        Create atmospheric glow around Earth.
+    </li>
+
+    <li>
+        Add a directional light source
+        to simulate sunlight.
+    </li>
+
+    <li>
+        Make one side of Earth brighter
+        and the opposite side darker.
+    </li>
+
+    <li>
+        Allow users to change sunlight
+        direction using the L key.
+    </li>
+
+    <li>
+        Add speed, pause, and resume
+        controls for Earth and Moon.
+    </li>
+</ol>
+
+<h3 class="week-title">
+    Week 12: Sunlight and Day/Night Effects
+</h3>
+
+<hr class="week-divider">
+
+<!-- WEEK 11 FINAL RESULT -->
+
+<div class="progress">
+
+<h4>Final Week 11 Output</h4>
+
+<img
+    src="Progress_week1.png"
+    alt="Week 11 final result">
+
+<video controls muted playsinline>
+    <source
+        src="Rotationn.mp4"
+        type="video/mp4">
+</video>
+
+</div>
+
+<!-- WEEK 11 PROGRESS 3 -->
+
+<div class="progress">
+
+<h4>Progress 3: Keyboard Menu</h4>
+
+<p>
+    Added an on-screen menu showing
+    keyboard controls.
+</p>
+
+<img src="Progress_3.png" alt="Keyboard menu">
+
+</div>
+
+<!-- WEEK 11 PROGRESS 2 -->
+
+<div class="progress">
+
+<h4>Progress 2: Earth and Moon Simulation</h4>
+
+<p>
+    Fixed Earth's texture, added
+    the Moon and galaxy background,
+    and implemented rotation
+    and orbital movement.
+</p>
+
+<img
+    src="Progress_2.png"
+    alt="Earth and Moon simulation">
+
+</div>
+
+<!-- WEEK 11 PROGRESS 1 -->
+
+<div class="progress">
+
+<h4>Progress 1: Initial Earth</h4>
+
+<p>
+    Created Earth with initial texture
+    wrapping issues and added
+    the Moon's orbital path.
+</p>
+
+<img src="Progress_1.png" alt="Initial Earth">
+
+</div>
+
+<!-- WEEK 11 PROGRESS 0 -->
+
+<div class="progress">
+
+<h4>Progress 0: Initial Black Screen</h4>
+
+<img
+    src="Progress_0.png"
+    alt="Initial black screen">
+
+</div>
+
+<h4>Week 11 Goals</h4>
+
+<ol>
+    <li>
+        Add a galaxy background.
+    </li>
+
+    <li>
+        Add a menu showing keyboard controls.
+    </li>
+
+    <li>
+        Improve Earth and Moon sizes
+        and movement.
+    </li>
+
+    <li>
+        Adjust rotation and orbital speeds.
+    </li>
+
+    <li>
+        Reduce texture resolution
+        from 8K to 2K.
+    </li>
+</ol>
+
+<h3 class="week-title">
+    Week 11: Earth and Moon Improvements
+</h3>
+
+</section>
+
+<!-- ======================================= -->
+<!-- ORIGINAL PROJECT CONCEPT -->
+<!-- ======================================= -->
+
+<section class="section">
+
+<h2>5. Original Project Concept</h2>
+
+<p>
+    The original goal was to develop an
+    interactive 3D Earth and Moon simulation
+    with rotation, orbital motion,
+    lighting, continent highlighting,
+    and California location features.
+</p>
+
+<h3>Proposed Project Images</h3>
+
+<div class="gallery">
+
+<figure>
+    <img src="Earth2.png" alt="Earth and Moon concept">
+    <figcaption>
+        Main Earth and Moon View
+    </figcaption>
+</figure>
+
+<figure>
+    <img src="Earth1.png" alt="Continent concept">
+    <figcaption>
+        Continent Highlighting
+    </figcaption>
+</figure>
+
+<figure>
+    <img src="Earth.png" alt="California concept">
+    <figcaption>
+        California Highlighting
+    </figcaption>
+</figure>
+
+</div>
+
+<h3>Original Planned Features</h3>
+
+<ul>
+    <li>3D Earth rotation and Moon revolution</li>
+    <li>Sunlight and shadow effects</li>
+    <li>Keyboard-controlled continent highlighting</li>
+    <li>California location marker</li>
+    <li>Zoom, pause, resume, and speed controls</li>
+    <li>Star and galaxy background</li>
+</ul>
+
+<p>
+    Zoom was part of the original proposal,
+    but it was not included in the final implementation.
+</p>
+
+</section>
+
+</main>
+
+<footer>
+    CMPS 3480 - Computer Graphics Final Project
+    <p>California State University, Bakersfield</p>
+</footer>
+
+</div>
+
+</body>
+</html>
+
